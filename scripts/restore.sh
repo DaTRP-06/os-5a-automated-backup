@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+PROJECT_BASE_DIR="${PROJECT_BASE_DIR:-$PWD}"
 if [ -f "config/backup.conf" ]; then
   source config/backup.conf
 fi

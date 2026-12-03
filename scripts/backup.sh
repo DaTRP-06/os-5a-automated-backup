@@ -1,45 +1,49 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LOCK_FILE="/tmp/backup_5a.lock"
-LOG_FILE="logs/backup.log"
-REPORT_FILE="output/laporan.txt"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-mkdir -p logs output
+PROJECT_BASE_DIR="${PROJECT_BASE_DIR:-${REPO_ROOT}}"
+if [ -f "${REPO_ROOT}/config/backup.conf" ]; then
+    source "${REPO_ROOT}/config/backup.conf"
+fi
+
+LOCK_FILE="${LOCK_FILE:-/tmp/backup_5a.lock}"
+LOG_FILE="${LOG_FILE:-${REPO_ROOT}/logs/backup.log}"
+REPORT_FILE="${REPORT_FILE:-${REPO_ROOT}/output/laporan.txt}"
+
+mkdir -p "$(dirname "$LOCK_FILE")" "$(dirname "$LOG_FILE")" "$(dirname "$REPORT_FILE")"
 
 # [MEMBER 5] Operational logging helper
 log_msg() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
 }
 
-# [MEMBER 1] Parameter & source directory validation
+# [MEMBER 1] Delegate CLI & source directory validation to scripts/validate.sh
 if [ "$#" -lt 2 ]; then
     echo "Usage: $0 <source_dir> <dest_dir>" >&2
-    exit 2
+    exit "${EXIT_ERR_SOURCE:-2}"
 fi
 
 SRC_DIR="$1"
 DEST_DIR="$2"
 
-if [ ! -d "$SRC_DIR" ] || [ -z "$(ls -A "$SRC_DIR" 2>/dev/null)" ]; then
-    log_msg "ERROR: Source directory '$SRC_DIR' does not exist or is empty."
-    exit 2
+if ! bash "${SCRIPT_DIR}/validate.sh" -s "$SRC_DIR" -d "$DEST_DIR" -c "${REPO_ROOT}/config/backup.conf"; then
+    log_msg "ERROR [VALIDATE]: Input validation failed for source='$SRC_DIR' dest='$DEST_DIR'."
+    exit "${EXIT_ERR_SOURCE:-2}"
 fi
 
 # [MEMBER 5] Concurrency lock (Critical Section protection)
 exec 200>"$LOCK_FILE"
 if ! flock -n 200; then
-    log_msg "ERROR: Lock active ($LOCK_FILE). Another backup process is already running."
-    exit 6
+    log_msg "ERROR [LOCK]: Lock active ($LOCK_FILE). Another backup process is already running."
+    exit "${EXIT_ERR_LOCK:-6}"
 fi
 
-# [MEMBER 2] Load config, check destination, create archive & apply permissions
-if [ -f "config/backup.conf" ]; then
-    source config/backup.conf
-fi
-
+# [MEMBER 2] Check destination write permissions & create timestamped archive
 if [ ! -d "$DEST_DIR" ] || [ ! -w "$DEST_DIR" ]; then
-    log_msg "ERROR: Destination directory '$DEST_DIR' is not writable."
+    log_msg "ERROR [ARCHIVE]: Destination directory '$DEST_DIR' is not writable."
     exit "${EXIT_ERR_ARCHIVE:-3}"
 fi
 
@@ -53,16 +57,21 @@ ARCHIVE_PATH="${DEST_DIR}/${ARCHIVE_NAME}"
 sleep "${TEST_SLEEP:-0}"
 
 if ! tar -czf "$ARCHIVE_PATH" -C "$(dirname "$SRC_DIR")" "$(basename "$SRC_DIR")" 2>/dev/null; then
-    log_msg "ERROR: Failed to create archive '$ARCHIVE_PATH'."
+    log_msg "ERROR [ARCHIVE]: Failed to create archive '$ARCHIVE_PATH'."
     exit "${EXIT_ERR_ARCHIVE:-3}"
 fi
 
 chown "${BACKUP_USER:-$(whoami)}:${BACKUP_GROUP:-$(id -gn)}" "$ARCHIVE_PATH" 2>/dev/null || true
 chmod "${ARCHIVE_MODE:-640}" "$ARCHIVE_PATH"
 
-# [MEMBER 3] SHA-256 checksum generation
-CHECKSUM=$(sha256sum "$ARCHIVE_PATH" | awk '{print $1}')
-echo "$CHECKSUM  $ARCHIVE_NAME" > "${ARCHIVE_PATH}.sha256"
+# [MEMBER 3] Generate and verify SHA-256 checksum via scripts/verify.sh
+source "${SCRIPT_DIR}/verify.sh"
+if ! generate_checksum "$ARCHIVE_PATH" || ! verify_checksum "$ARCHIVE_PATH"; then
+    log_msg "ERROR [VERIFY]: Checksum generation or verification failed for '$ARCHIVE_PATH'."
+    exit "${EXIT_ERR_VERIFY:-4}"
+fi
+
+CHECKSUM=$(awk '{print $1}' "${ARCHIVE_PATH}.sha256")
 
 # [MEMBER 5] Generate summary report for Docker read-only inspection
 cat << REPORT > "$REPORT_FILE"
@@ -78,5 +87,5 @@ Status Backup    : BERHASIL (EXIT 0)
 ==================================================
 REPORT
 
-log_msg "SUCCESS: Archive '$ARCHIVE_NAME' created (SHA256: $CHECKSUM)"
-exit 0
+log_msg "SUCCESS [BACKUP]: Archive '$ARCHIVE_NAME' created & verified (SHA256: $CHECKSUM)"
+exit "${EXIT_OK:-0}"

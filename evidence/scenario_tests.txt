@@ -1,0 +1,30 @@
+=== [1+] VALIDATE PASS ===
+[2026-12-03T09:24:08+00:00] [INFO] [PID:26272] [USER:pso-2510512005] [validate.sh] Validation passed: source='/tmp/os5a_test/src' (1 item(s)), dest='/tmp/os5a_test/dest'
+EXIT: 0
+=== [1-] VALIDATE FAIL (EMPTY DIR) ===
+EXIT: 2
+=== [2+ & 5+] BACKUP PASS & REPORT ===
+[2026-12-03T09:24:08+00:00] [INFO] [PID:26308] [USER:pso-2510512005] [validate.sh] Validation passed: source='/tmp/os5a_test/src' (1 item(s)), dest='/tmp/os5a_test/dest'
+[PASS] Checksum verified for /tmp/os5a_test/dest/backup_20261203_092408.tar.gz
+[2026-12-03 09:24:08] SUCCESS [BACKUP]: Archive 'backup_20261203_092408.tar.gz' created & verified (SHA256: 959d6d179e8aff4066e1231844a3c1672dc1b74d0b657ebc1b9bb4680863f904)
+EXIT: 0
+=== [2-] ARCHIVE FAIL (READ-ONLY DEST) ===
+[2026-12-03T09:24:08+00:00] [INFO] [PID:26360] [USER:pso-2510512005] [validate.sh] Validation passed: source='/tmp/os5a_test/src' (1 item(s)), dest='/tmp/os5a_test/ro_dest'
+[2026-12-03 09:24:08] ERROR [ARCHIVE]: Destination directory '/tmp/os5a_test/ro_dest' is not writable.
+EXIT: 3
+=== [5-] LOCK COLLISION (FLOCK) ===
+[2026-12-03T09:24:08+00:00] [INFO] [PID:26414] [USER:pso-2510512005] [validate.sh] Validation passed: source='/tmp/os5a_test/src' (1 item(s)), dest='/tmp/os5a_test/dest'
+[2026-12-03 09:24:08] ERROR [LOCK]: Lock active (/tmp/os5a_test/b.lock). Another backup process is already running.
+EXIT: 6
+=== [3+] VERIFY PASS ===
+[PASS] Checksum verified for /tmp/os5a_test/dest/backup_20261203_092408.tar.gz
+EXIT: 0
+=== [4+] RESTORE PASS ===
+[PASS] Checksum verified for /tmp/os5a_test/dest/backup_20261203_092408.tar.gz
+[2026-12-03 09:24:10] SUCCESS [RESTORE]: Data berhasil dipulihkan dari '/tmp/os5a_test/dest/backup_20261203_092408.tar.gz' ke '/tmp/os5a_test/restore'.
+EXIT: 0
+DIFF: IDENTICAL
+=== [3- & 4-] CORRUPT ARCHIVE REJECTED ===
+VERIFY EXIT: 4
+[2026-12-03 09:24:10] ERROR [RESTORE]: Cek integritas gagal untuk '/tmp/os5a_test/dest/backup_20261203_092408.tar.gz'. Restore ditolak!
+RESTORE EXIT: 5

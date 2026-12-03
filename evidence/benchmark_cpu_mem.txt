@@ -1,0 +1,56 @@
+=== BENCHMARK 1: SMALL DATASET (10 MB) ===
+10M	/tmp/os5a_bench/small
+[2026-12-03T09:25:35+00:00] [INFO] [PID:26743] [USER:pso-2510512005] [validate.sh] Validation passed: source='/tmp/os5a_bench/small' (1 item(s)), dest='/tmp/os5a_bench/dest'
+[PASS] Checksum verified for /tmp/os5a_bench/dest/backup_20261203_092535.tar.gz
+[2026-12-03 09:25:35] SUCCESS [BACKUP]: Archive 'backup_20261203_092535.tar.gz' created & verified (SHA256: 0ccbab16d1816a2b56e4dff9c6008f3540d09ea9dbb999094d38b17e4b4ba00d)
+	Command being timed: "env LOCK_FILE=/tmp/os5a_bench/b.lock LOG_FILE=/tmp/os5a_bench/b.log bash scripts/backup.sh /tmp/os5a_bench/small /tmp/os5a_bench/dest"
+	User time (seconds): 0.33
+	System time (seconds): 0.07
+	Percent of CPU this job got: 98%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.42
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 8760
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 20160
+	Voluntary context switches: 451
+	Involuntary context switches: 370
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+=== BENCHMARK 2: MEDIUM DATASET (150 MB) ===
+150M	/tmp/os5a_bench/medium
+[2026-12-03T09:25:35+00:00] [INFO] [PID:26797] [USER:pso-2510512005] [validate.sh] Validation passed: source='/tmp/os5a_bench/medium' (1 item(s)), dest='/tmp/os5a_bench/dest'
+[PASS] Checksum verified for /tmp/os5a_bench/dest/backup_20261203_092535.tar.gz
+[2026-12-03 09:25:40] SUCCESS [BACKUP]: Archive 'backup_20261203_092535.tar.gz' created & verified (SHA256: 02ac18cedecb18112f6e5a264d37a0081316ead6d7fe84db5da4497ef775e5af)
+	Command being timed: "env LOCK_FILE=/tmp/os5a_bench/b.lock LOG_FILE=/tmp/os5a_bench/b.log bash scripts/backup.sh /tmp/os5a_bench/medium /tmp/os5a_bench/dest"
+	User time (seconds): 0.89
+	System time (seconds): 3.72
+	Percent of CPU this job got: 103%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:04.48
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 8848
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 20155
+	Voluntary context switches: 4916
+	Involuntary context switches: 239
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

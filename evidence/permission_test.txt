@@ -1,0 +1,14 @@
+=== [PERM +] AUTHORIZED NON-ROOT USER (backupops) ===
+[2026-12-03T09:29:32+00:00] [INFO] [PID:26898] [USER:backupops] [validate.sh] Validation passed: source='/tmp/os5a_perm/src' (1 item(s)), dest='/tmp/os5a_perm/backups'
+[PASS] Checksum verified for /tmp/os5a_perm/backups/backup_20261203_092932.tar.gz
+[2026-12-03 09:29:32] SUCCESS [BACKUP]: Archive 'backup_20261203_092932.tar.gz' created & verified (SHA256: 6811fddd82a53781408b07e3e5a52c567b4bdd8e8eee2512b4019f4a82c0592e)
+EXIT: 0
+total 8
+drwxr-x--- 2 backupops backupgrp  80 Dec  3 09:29 .
+drwxr-xr-x 7 root      root      140 Dec  3 09:29 ..
+-rw-r----- 1 backupops backupgrp 176 Dec  3 09:29 backup_20261203_092932.tar.gz
+-rw-r--r-- 1 backupops backupgrp  96 Dec  3 09:29 backup_20261203_092932.tar.gz.sha256
+=== [PERM -] UNAUTHORIZED NON-ROOT USER (outsider) ===
+[2026-12-03T09:29:32+00:00] [INFO] [PID:26956] [USER:outsider] [validate.sh] Validation passed: source='/tmp/os5a_perm/src' (1 item(s)), dest='/tmp/os5a_perm/backups'
+[2026-12-03 09:29:32] ERROR [ARCHIVE]: Destination directory '/tmp/os5a_perm/backups' is not writable.
+EXIT: 3

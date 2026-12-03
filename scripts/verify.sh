@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 set -u
 
+EXIT_ERR_VERIFY="${EXIT_ERR_VERIFY:-4}"
+
 generate_checksum() {
   local archive_path="${1:-}"
   if [[ -z "$archive_path" || ! -f "$archive_path" ]]; then
     echo "[ERROR] Cannot generate checksum; archive missing: ${archive_path:-<empty>}" >&2
-    return 2
+    return "$EXIT_ERR_VERIFY"
   fi
 
   local dir_name base_name
@@ -13,7 +15,7 @@ generate_checksum() {
   base_name="$(basename "$archive_path")"
 
   (
-    cd "$dir_name" || exit 2
+    cd "$dir_name" || exit "$EXIT_ERR_VERIFY"
     sha256sum "$base_name" > "${base_name}.sha256"
   )
 }
@@ -24,12 +26,12 @@ verify_checksum() {
 
   if [[ -z "$archive_path" || ! -f "$archive_path" ]]; then
     echo "[ERROR] Archive not found: ${archive_path:-<empty>}" >&2
-    return 2
+    return "$EXIT_ERR_VERIFY"
   fi
 
   if [[ ! -f "$checksum_path" ]]; then
     echo "[ERROR] Checksum file not found: $checksum_path" >&2
-    return 2
+    return "$EXIT_ERR_VERIFY"
   fi
 
   local archive_dir archive_file sum_dir sum_file
@@ -40,7 +42,7 @@ verify_checksum() {
 
   local temp_copied=0
   if [[ "$archive_dir" != "$sum_dir" ]]; then
-    cp "$archive_path" "$sum_dir/$archive_file" || return 2
+    cp "$archive_path" "$sum_dir/$archive_file" || return "$EXIT_ERR_VERIFY"
     temp_copied=1
   fi
 
@@ -50,7 +52,7 @@ verify_checksum() {
     status=0
   else
     echo "[FAIL] Checksum mismatch for $archive_path" >&2
-    status=4
+    status="$EXIT_ERR_VERIFY"
   fi
 
   if [[ "$temp_copied" -eq 1 ]]; then
