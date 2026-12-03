@@ -57,4 +57,4 @@
 2. **Naila Izzatul Kamilah (2510512101)** — Pengarsipan `.tar.gz` bertimestamp & proteksi direktori (`config/backup.conf`, `scripts/backup.sh`)
 3. **Yohanes Steven Hasiolan (2510512087)** — Pembuatan & verifikasi integritas SHA-256 (`scripts/verify.sh`)
 4. **Tiffana Ryadinka Zylastia (2510512107)** — Pemulihan data terverifikasi (`scripts/restore.sh`)
-5. **Anggota 5 (2510512005 / `@DaTRP-06`)** — Concurrency lock (`flock`), logging, laporan otomatis, benchmark CPU/memori, & isolasi Docker read-only
+5. **Ardaffa Ihsan Sulus (2510512005 / `@DaTRP-06`)** — Concurrency lock (`flock`), logging, laporan otomatis, benchmark CPU/memori, & isolasi Docker read-only

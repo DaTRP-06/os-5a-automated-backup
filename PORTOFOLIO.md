@@ -1,7 +1,7 @@
 # Portofolio Individu Proyek Akhir Sistem Operasi
 
 ## 1. Identitas Mahasiswa
-* **Nama:** [Nama Lengkap Anda]
+* **Nama:** Ardaffa Ihsan Sulus
 * **NIM:** 2510512005
 * **Kelas / Kelompok:** Kelas PBI — Kelompok 1
 * **Topik Proyek:** 5A — Sistem Otomasi Backup dan Pemulihan Data Linux
